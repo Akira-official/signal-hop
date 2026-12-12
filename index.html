@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Signal Hop — Vastra Browser Runner</title>
+  <!-- Modern Geometric Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <div id="game-container">
+    
+    <!-- MAIN INTERACTIVE GAME CANVAS -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- TOP HUD OVERLAY -->
+    <div id="hud">
+      <div class="hud-left">
+        <div class="logo-container">
+          <svg class="vastra-icon" viewBox="0 0 100 100">
+            <!-- Vastra Logo Graphic (Geometric V Icon) -->
+            <path d="M15 15 L50 78 L85 15 L68 15 L50 50 L32 15 Z" />
+            <path d="M50 62 L60 40 L68 40 L50 78 Z" opacity="0.8" />
+          </svg>
+          <div class="hud-title">Vastra Signal</div>
+        </div>
+        <div id="high-score-hud" class="best-score-badge">BEST 0</div>
+      </div>
+      
+      <div class="hud-center">
+        <div id="score-hud" class="current-score-text">0</div>
+        <div id="multiplier-hud" class="multiplier-badge">1x Combo</div>
+      </div>
+      
+      <div class="hud-right">
+        <!-- Audio Mute Button -->
+        <button id="btn-mute" class="hud-btn" title="Toggle Sound">
+          <svg id="svg-audio-on" viewBox="0 0 24 24">
+            <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+          </svg>
+          <svg id="svg-audio-off" viewBox="0 0 24 24" style="display:none;">
+            <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.21.05-.42.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+          </svg>
+        </button>
+
+        <!-- Fullscreen Button -->
+        <button id="btn-fullscreen" class="hud-btn" title="Toggle Fullscreen">
+          <svg viewBox="0 0 24 24">
+            <path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/>
+          </svg>
+        </button>
+
+        <!-- Accessibility / Settings Toggle -->
+        <div class="dropdown-container">
+          <button id="btn-settings" class="hud-btn" title="Game Settings">
+            <svg viewBox="0 0 24 24">
+              <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.67,9.34,2.85,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+            </svg>
+          </button>
+          
+          <div id="settings-menu" class="dropdown-menu">
+            <div class="menu-item">
+              <span>High Contrast</span>
+              <label class="switch">
+                <input type="checkbox" id="chk-contrast">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="menu-item">
+              <span>Reduced Motion</span>
+              <label class="switch">
+                <input type="checkbox" id="chk-motion">
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="menu-item" style="justify-content: center; margin-top: 10px; border-top: 1px solid var(--subtle-color); padding-top: 10px;">
+              <button id="btn-reset-best" class="btn btn-secondary" style="padding: 8px 14px; font-size: 0.8rem; border-radius: 10px; margin-top: 0; box-shadow: none; border-width: 1px; width: 100%;">
+                Reset Best Score
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- START SCREEN OVERLAY -->
+    <div id="screen-start" class="overlay-screen active">
+      <div class="glass-card">
+        <h1>Signal <span class="accent">Hop</span></h1>
+        <p class="subtitle">Hop across WiFi connections with Vastra Mascot</p>
+        
+        <!-- Live pre-rendered Red Panda preview bouncing -->
+        <div class="mascot-preview">
+          <canvas id="mascot-preview-canvas" width="120" height="120"></canvas>
+        </div>
+        
+        <button id="btn-start" class="btn">
+          Start Hop
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+        
+        <div class="instructions-box">
+          <strong>A / D or ARROWS</strong> to Move Left/Right<br>
+          <strong>SPACE or UP ARROW</strong> to Jump<br>
+          Land in the <strong>center</strong> of compact pedestals for Perfect Combos!<br>
+          <span style="font-size:0.75rem; opacity:0.8; display:block; margin-top:6px;">Manual movement platformer, optimized for low-end hardware</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GAME OVER SCREEN OVERLAY -->
+    <div id="screen-gameover" class="overlay-screen">
+      <div class="glass-card">
+        <h1 style="color: var(--accent-color);">Connection Lost</h1>
+        <p class="subtitle" id="gameover-motivational">Hold on! The connection fell through.</p>
+        
+        <div class="score-summary">
+          <div class="score-box">
+            <span class="score-label">Score</span>
+            <span id="gameover-score" class="score-value">0</span>
+          </div>
+          <div class="score-box">
+            <span class="score-label">Perfects</span>
+            <span id="gameover-perfects" class="score-value" style="color: var(--text-color);">0</span>
+          </div>
+          <div class="score-box">
+            <span class="score-label">Best</span>
+            <span id="gameover-best" class="score-value">0</span>
+          </div>
+        </div>
+        
+        <button id="btn-restart" class="btn">
+          Reconnect (SPACE)
+        </button>
+        
+        <button id="btn-gameover-home" class="btn btn-secondary">
+          Main Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- PAUSE SCREEN OVERLAY -->
+    <div id="screen-paused" class="overlay-screen">
+      <div class="glass-card" style="max-width: 320px;">
+        <h1>Paused</h1>
+        <p class="subtitle">Signal is suspended</p>
+        
+        <button id="btn-resume" class="btn">
+          Resume Hop
+        </button>
+        <button id="btn-pause-home" class="btn btn-secondary">
+          Main Menu
+        </button>
+      </div>
+    </div>
+
+    <!-- KEYBOARD HELPER IN GAMEPLAY -->
+    <div id="bottom-helper">A/D to Move • SPACE to Jump</div>
+
+  </div>
+
+  <script src="js/game.js"></script>
+</body>
+</html>
